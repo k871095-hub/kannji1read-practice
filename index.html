@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>１ねんせいの かんじ よみかたクイズ</title>
+  
+  <!-- クレー One フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Klee One', cursive, sans-serif;
+      background-color: #fff7ed;
+      color: #1e293b;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 画面切り替え共通 */
+    .screen {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      padding: 12px 16px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ボタン共通パーツ */
+    .btn-main {
+      font-family: inherit;
+      background-color: #ea580c;
+      color: white;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 18px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c2410c;
+      font-size: 20px;
+      transition: all 0.1s;
+    }
+
+    .btn-main:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c2410c;
+    }
+
+    .btn-sub {
+      font-family: inherit;
+      background-color: #0284c7;
+      color: white;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0369a1;
+      font-size: 15px;
+      transition: all 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-sub:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0369a1;
+    }
+
+    .btn-back {
+      background-color: #64748b;
+      box-shadow: 0 4px 0 #475569;
+    }
+
+    .btn-danger {
+      background-color: #ef4444;
+      box-shadow: 0 4px 0 #b91c1c;
+    }
+
+    /* ① ホーム画面 */
+    #screen-home {
+      justify-content: center;
+      gap: 20px;
+    }
+
+    #screen-home h1 {
+      font-size: 44px;
+      color: #c2410c;
+      text-shadow: 2px 2px 0 #ffedd5;
+    }
+
+    .home-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 280px;
+      margin-top: 16px;
+    }
+
+    .home-sub-row {
+      display: flex;
+      gap: 10px;
+    }
+    .home-sub-row button {
+      flex: 1;
+    }
+
+    /* ② 漢字選択画面 */
+    #screen-select {
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .select-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-title {
+      font-size: 20px;
+      color: #c2410c;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .select-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ジャンルタブ */
+    .genre-tabs {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .genre-tab {
+      font-family: inherit;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 2px solid #fed7aa;
+      background: white;
+      color: #ea580c;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .genre-tab.active {
+      background: #ea580c;
+      color: white;
+      border-color: #ea580c;
+    }
+
+    /* 漢字グリッド */
+    .select-grid-container {
+      flex: 1;
+      width: 100%;
+      background: white;
+      padding: 12px;
+      border-radius: 18px;
+      border: 3px solid #fed7aa;
+      overflow-y: auto;
+    }
+
+    .category-section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ea580c;
+      background: #ffedd5;
+      padding: 3px 10px;
+      border-radius: 8px;
+      margin: 10px 0 6px 0;
+      display: inline-block;
+    }
+
+    .category-section-title:first-child {
+      margin-top: 0;
+    }
+
+    .select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .char-btn {
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: 800;
+      aspect-ratio: 1;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.1s;
+    }
+
+    .char-btn.selected {
+      background-color: #ffedd5;
+      border-color: #ea580c;
+      color: #ea580c;
+      box-shadow: inset 0 0 0 2px #ea580c;
+    }
+
+    .char-btn .cleared-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      font-size: 12px;
+    }
+
+    /* ③ クイズ画面 */
+    #screen-quiz {
+      justify-content: space-between;
+      padding: 16px 20px;
+    }
+
+    .quiz-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quiz-progress {
+      font-size: 20px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .sentence-card {
+      width: 100%;
+      max-width: 850px;
+      background: white;
+      padding: 24px 30px;
+      border-radius: 24px;
+      border: 4px solid #fed7aa;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: auto 0;
+      min-height: 160px;
+    }
+
+    .sentence-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .target-kanji-wrap {
+      position: relative;
+      color: #dc2626;
+      display: inline-block;
+      margin: 0 6px;
+      animation: kanjiPopIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* 赤文字漢字のアニメーション */
+    .target-kanji-char {
+      display: inline-block;
+      animation: kanjiPulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes kanjiPopIn {
+      0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+      70% { transform: scale(1.2) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes kanjiPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.1); text-shadow: 0 0 10px rgba(220, 38, 38, 0.3); }
+    }
+
+    .speech-bubble {
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f0f9ff;
+      border: 3px solid #0284c7;
+      border-radius: 18px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 9px;
+      border-style: solid;
+      border-color: #0284c7 transparent transparent transparent;
+    }
+
+    .choice-btn {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      background-color: white;
+      color: #0369a1;
+      border: 2px solid #38bdf8;
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .choice-btn:active {
+      background-color: #bae6fd;
+      transform: scale(0.96);
+    }
+
+    /* ルビのスタイル調整 */
+    rt {
+      font-size: 0.42em;
+      line-height: 1;
+      color: #0284c7;
+      font-weight: 800;
+    }
+
+    /* ⭕ ❌ オーバーレイ */
+    .feedback-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 180px;
+      pointer-events: none;
+      z-index: 100;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* モーダル */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 20px;
+      width: 500px;
+      max-width: 92vw;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 85vh;
+    }
+
+    /* 履歴タブ・一覧のスタイル */
+    .history-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #fed7aa;
+      padding-bottom: 8px;
+    }
+
+    .history-tab-btn {
+      flex: 1;
+      font-family: inherit;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid #fed7aa;
+      background: #fff7ed;
+      color: #ea580c;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .history-tab-btn.active {
+      background: #ea580c;
+      color: white;
+      border-color: #ea580c;
+    }
+
+    .history-container {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      text-align: left;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+    }
+
+    .history-item.ok {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .history-item.ng {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .history-badge {
+      font-size: 22px;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      border: 2px solid #fed7aa;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .stat-char {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ea580c;
+      width: 36px;
+      text-align: center;
+    }
+
+    .stat-bar-outer {
+      flex: 1;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      margin: 0 10px;
+      overflow: hidden;
+    }
+
+    .stat-bar-inner {
+      height: 100%;
+      background: #0284c7;
+      border-radius: 6px;
+      transition: width 0.3s;
+    }
+
+    .stat-rate {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      min-width: 95px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ① ホーム画面 -->
+  <div id="screen-home" class="screen active">
+    <div style="text-align: center;">
+      <h1>１ねんせいの かんじ</h1>
+      <p style="font-size: 20px; color: #ea580c; font-weight: 800; margin-top: 6px;">よみかた クイズ ✏️（ぜん80もじ）</p>
+    </div>
+    <div class="home-menu">
+      <button class="btn-main" onclick="goToSelect()">スタート 🚀</button>
+      <div class="home-sub-row">
+        <button class="btn-sub" onclick="openModal('modal-history')">りれき 📷</button>
+        <button class="btn-sub" onclick="openModal('modal-settings')">せってい ⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 漢字選択画面 -->
+  <div id="screen-select" class="screen">
+    <div class="select-header">
+      <button id="btn-back-home" class="btn-sub btn-back" onclick="handleMultiTap(this, 'screen-home')">🏠 もどる（トリプルタップ）</button>
+      <div class="select-title">れんしゅうする かんじ</div>
+      <div class="select-controls">
+        <button class="btn-sub" onclick="selectCurrentCategoryAll()">ジャンルぜんぶ</button>
+        <button class="btn-sub btn-back" onclick="clearAllSelections()">かいじょ</button>
+      </div>
+    </div>
+
+    <!-- ジャンルタブ -->
+    <div class="genre-tabs" id="genre-tabs-container"></div>
+
+    <!-- 漢字一覧グリッド -->
+    <div class="select-grid-container" id="kanji-grid-container"></div>
+
+    <div>
+      <button id="btn-start-quiz" class="btn-main" onclick="startQuiz()" disabled style="opacity: 0.5;">
+        クイズをはじめる (0 / 80もじ)
+      </button>
+    </div>
+  </div>
+
+  <!-- ③ クイズ画面 -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <button id="btn-back-select" class="btn-sub btn-back" onclick="handleMultiTap(this, 'screen-select')">↩ やめる（トリプルタップ）</button>
+      <div class="quiz-progress" id="quiz-progress">1 / 5 もんめ</div>
+      <div style="width: 80px;"></div>
+    </div>
+
+    <div class="sentence-card" id="sentence-card">
+      <div class="sentence-inner" id="sentence-inner"></div>
+    </div>
+
+    <div style="height: 10px;"></div>
+
+    <div id="feedback-ok" class="feedback-overlay">⭕</div>
+    <div id="feedback-ng" class="feedback-overlay">❌</div>
+  </div>
+
+  <!-- モーダル: 全問クリア -->
+  <div id="modal-complete" class="modal">
+    <div class="modal-content">
+      <h2 style="color: #c2410c; font-size: 32px;">💮 ぜんぶ クリア！ 💮</h2>
+      <p style="font-size: 22px; color: #1e293b; font-weight: 800;">すごいね！よく がんばりました！</p>
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+        <button class="btn-main" onclick="closeModal('modal-complete'); changeScreen('screen-select');">かんじを えらぶ 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル: 履歴 -->
+  <div id="modal-history" class="modal">
+    <div class="modal-content">
+      <h2 style="color: #c2410c;">れんしゅうの りれき</h2>
+
+      <!-- 履歴タブ切替ボタン -->
+      <div class="history-tabs">
+        <button id="tab-btn-list" class="history-tab-btn active" onclick="switchHistoryTab('list')">📝 といた もんだい</button>
+        <button id="tab-btn-stats" class="history-tab-btn" onclick="switchHistoryTab('stats')">📊 かんじごとの せいとうりつ</button>
+      </div>
+
+      <!-- タブ1: 解いた問題一覧 -->
+      <div id="history-tab-list" class="history-container"></div>
+
+      <!-- タブ2: 漢字ごとの正答率 -->
+      <div id="history-tab-stats" class="history-container" style="display: none;"></div>
+
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 6px;">
+        <button class="btn-sub btn-danger" onclick="resetProgress()">💮りれき リセット</button>
+        <button class="btn-sub" onclick="closeModal('modal-history')">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル: 設定 -->
+  <div id="modal-settings" class="modal">
+    <div class="modal-content">
+      <h2 style="color: #c2410c;">せってい</h2>
+      <p style="color: #64748b; font-size: 16px;">よみあげ: あり（自動）</p>
+      <button class="btn-sub" onclick="closeModal('modal-settings')">とじる</button>
+    </div>
+  </div>
+
+  <script>
+    // 1年生の全80漢字ジャンル分類（計80文字コンプリート）
+    const KANJI_CATEGORIES = [
+      { id: 'all', name: '🌟 すべて (80)' },
+      { id: 'numbers', name: '🔢 かず と じかん', chars: ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '百', '千', '年', '月', '日', '夕', '早'] },
+      { id: 'body_people', name: '🖐️ からだ と ひと', chars: ['手', '足', '目', '耳', '口', '力', '人', '子', '男', '女', '名', '王', '生', '先', '見'] },
+      { id: 'nature_animals', name: '🌿 しぜん と いきもの', chars: ['山', '川', '田', '土', '石', '空', '天', '雨', '水', '火', '木', '林', '森', '花', '草', '竹', '虫', '犬', '貝', '気', '音'] },
+      { id: 'school_life', name: '🏫 がっこう と くらし', chars: ['学', '校', '字', '文', '本', '車', '糸', '玉', '円', '金', '村', '町', '出', '入', '休'] },
+      { id: 'colors_shapes', name: '🎨 いろ・むき・ようす', chars: ['赤', '青', '白', '大', '小', '上', '下', '中', '右', '左', '正', '立'] }
+    ];
+
+    // 全80漢字の読み方・例文データ
+    const KANJI_DATA = [
+      { char: '一', choices: ['いち', 'ひとつ', 'ふたつ'], answer: 'いち', preText: '', postText: '<ruby>年<rt>ねん</rt></ruby><ruby>生<rt>せい</rt></ruby>' },
+      { char: '一', choices: ['ひと', 'ふた', 'みっ'], answer: 'ひと', preText: 'りんごが ', postText: 'つ ある' },
+      { char: '二', choices: ['に', 'いち', 'さん'], answer: 'に', preText: '', postText: '<ruby>月<rt>がつ</rt></ruby>' },
+      { char: '二', choices: ['ふた', 'ひと', 'よっ'], answer: 'ふた', preText: 'みかんが ', postText: 'つ ある' },
+      { char: '三', choices: ['さん', 'よん', 'ご'], answer: 'さん', preText: '', postText: '<ruby>月<rt>がつ</rt></ruby>' },
+      { char: '三', choices: ['みっ', 'ふた', 'むっ'], answer: 'みっ', preText: 'ケーキが ', postText: 'つ ある' },
+      { char: '四', choices: ['よん', 'さん', 'ご'], answer: 'よん', preText: '', postText: 'さい' },
+      { char: '四', choices: ['し', 'に', 'ろく'], answer: 'し', preText: '', postText: '<ruby>月<rt>がつ</rt></ruby>' },
+      { char: '四', choices: ['よっ', 'よん', 'し'], answer: 'よっ', preText: 'いちごが ', postText: 'つ ある' },
+      { char: '五', choices: ['ご', 'ろく', 'よん'], answer: 'ご', preText: '', postText: '<ruby>人<rt>にん</rt></ruby>' },
+      { char: '五', choices: ['いつ', 'ご', 'むっ'], answer: 'いつ', preText: 'トマトが ', postText: 'つ ある' },
+      { char: '六', choices: ['ろく', 'はち', 'じゅう'], answer: 'ろく', preText: '', postText: 'さい' },
+      { char: '六', choices: ['むっ', 'ろく', 'なな'], answer: 'むっ', preText: 'おかしが ', postText: 'つ ある' },
+      { char: '七', choices: ['なな', 'ご', 'きゅう'], answer: 'なな', preText: '', postText: 'つ' },
+      { char: '七', choices: ['しち', 'く', 'じゅう'], answer: 'しち', preText: '', postText: '<ruby>月<rt>がつ</rt></ruby>' },
+      { char: '八', choices: ['はち', 'ろく', 'じゅう'], answer: 'はち', preText: '', postText: '<ruby>月<rt>がつ</rt></ruby>' },
+      { char: '八', choices: ['やっ', 'はち', 'なな'], answer: 'やっ', preText: 'えんぴつが ', postText: 'つ ある' },
+      { char: '九', choices: ['きゅう', 'しち', 'ご'], answer: 'きゅう', preText: '', postText: 'さい' },
+      { char: '九', choices: ['く', 'きゅう', 'じゅう'], answer: 'く', preText: '', postText: '<ruby>月<rt>がつ</rt></ruby>' },
+      { char: '九', choices: ['ここの', 'く', 'きゅう'], answer: 'ここの', preText: 'あめが ', postText: 'つ ある' },
+      { char: '十', choices: ['じゅう', 'ひゃく', 'せん'], answer: 'じゅう', preText: '', postText: '<ruby>円<rt>えん</rt></ruby>' },
+      { char: '十', choices: ['とお', 'じゅう', 'ひゃく'], answer: 'とお', preText: 'みかんが ', postText: 'ある' },
+      { char: '百', choices: ['ひゃく', 'せん', 'じゅう'], answer: 'ひゃく', preText: '', postText: 'てん' },
+      { char: '千', choices: ['せん', 'ひゃく', 'まん'], answer: 'せん', preText: '', postText: '<ruby>円<rt>えん</rt></ruby>' },
+      { char: '年', choices: ['ねん', 'とし', 'つき'], answer: 'ねん', preText: '<ruby>一<rt>いち</rt></ruby>', postText: '<ruby>生<rt>せい</rt></ruby>' },
+      { char: '年', choices: ['とし', 'ねん', 'つき'], answer: 'とし', preText: 'お', postText: 'だま' },
+      { char: '月', choices: ['げつ', 'か', 'すい'], answer: 'げつ', preText: '', postText: 'よう<ruby>日<rt>び</rt></ruby>' },
+      { char: '月', choices: ['つき', 'ほし', 'たいよう'], answer: 'つき', preText: 'まんまるい ', postText: 'が<ruby>出<rt>で</rt></ruby>る' },
+      { char: '月', choices: ['がつ', 'げつ', 'つき'], answer: 'がつ', preText: '<ruby>四<rt>し</rt></ruby>', postText: '' },
+      { char: '日', choices: ['にち', 'げつ', 'か'], answer: 'にち', preText: '', postText: 'よう<ruby>日<rt>び</rt></ruby>' },
+      { char: '日', choices: ['ひ', 'つき', 'ほし'], answer: 'ひ', preText: '<ruby>赤<rt>あか</rt></ruby>い ', postText: 'がのぼる' },
+      { char: '日', choices: ['か', 'ひ', 'にち'], answer: 'か', preText: '<ruby>三<rt>みっ</rt></ruby>', postText: '' },
+      { char: '夕', choices: ['ゆう', 'ひる', 'よる'], answer: 'ゆう', preText: '', postText: 'がた' },
+      { char: '早', choices: ['はや', 'おそ', 'なが'], answer: 'はや', preText: '', postText: 'く おきる' },
+      { char: '手', choices: ['て', 'あし', 'め'], answer: 'て', preText: '', postText: 'をつなぐ' },
+      { char: '足', choices: ['あし', 'て', 'くび'], answer: 'あし', preText: '', postText: 'が はやい' },
+      { char: '目', choices: ['め', 'みみ', 'くち'], answer: 'め', preText: '', postText: 'をあける' },
+      { char: '耳', choices: ['みみ', 'め', 'はな'], answer: 'みみ', preText: '', postText: 'で きく' },
+      { char: '口', choices: ['くち', 'め', 'て'], answer: 'くち', preText: '', postText: 'をひらく' },
+      { char: '力', choices: ['ちから', 'き', 'みち'], answer: 'ちから', preText: '', postText: 'もち' },
+      { char: '人', choices: ['ひと', 'いぬ', 'ねこ'], answer: 'ひと', preText: 'やさしい ', postText: 'にあう' },
+      { char: '人', choices: ['にん', 'じん', 'ひと'], answer: 'にん', preText: '<ruby>三<rt>さん</rt></ruby>', postText: 'で あそぶ' },
+      { char: '人', choices: ['じん', 'にん', 'ひと'], answer: 'じん', preText: '<ruby>日<rt>に</rt></ruby><ruby>本<rt>ほん</rt></ruby>', postText: '' },
+      { char: '子', choices: ['こ', 'おとな', 'ひと'], answer: 'こ', preText: '<ruby>女<rt>おんな</rt></ruby>の', postText: '' },
+      { char: '男', choices: ['おとこ', 'おんな', 'こ'], answer: 'おとこ', preText: '', postText: 'の<ruby>子<rt>こ</rt></ruby>' },
+      { char: '男', choices: ['だん', 'なん', 'おとこ'], answer: 'だん', preText: '', postText: '<ruby>子<rt>し</rt></ruby>' },
+      { char: '女', choices: ['おんな', 'おとこ', 'こ'], answer: 'おんな', preText: '', postText: 'の<ruby>子<rt>こ</rt></ruby>' },
+      { char: '女', choices: ['じょ', 'にょ', 'おんな'], answer: 'じょ', preText: '', postText: '<ruby>子<rt>し</rt></ruby>' },
+      { char: '名', choices: ['な', 'かお', 'こえ'], answer: 'な', preText: 'お', postText: 'まえ' },
+      { char: '名', choices: ['めい', 'な', 'みょう'], answer: 'めい', preText: '', postText: '<ruby>人<rt>じん</rt></ruby>' },
+      { char: '王', choices: ['おう', 'どの', 'さま'], answer: 'おう', preText: '', postText: 'さま' },
+      { char: '生', choices: ['せい', 'しょう', 'なま'], answer: 'せい', preText: '<ruby>一<rt>いち</rt></ruby><ruby>年<rt>ねん</rt></ruby>', postText: '' },
+      { char: '生', choices: ['う', 'い', 'は'], answer: 'う', preText: '<ruby>赤<rt>あか</rt></ruby>ちゃんが ', postText: 'まれる' },
+      { char: '先', choices: ['せん', 'こう', 'まえ'], answer: 'せん', preText: '', postText: '<ruby>生<rt>せい</rt></ruby>' },
+      { char: '先', choices: ['さき', 'せん', 'あと'], answer: 'さき', preText: 'ゆびの ', postText: '' },
+      { char: '見', choices: ['み', 'き', 'きく'], answer: 'み', preText: 'テレビを ', postText: 'る' },
+      { char: '見', choices: ['けん', 'み', 'げん'], answer: 'けん', preText: '', postText: '<ruby>学<rt>がく</rt></ruby>' },
+      { char: '山', choices: ['やま', 'かわ', 'うみ'], answer: 'やま', preText: 'たかい ', postText: 'にのぼる' },
+      { char: '川', choices: ['かわ', 'やま', 'みず'], answer: 'かわ', preText: 'きれいな ', postText: 'がながれる' },
+      { char: '田', choices: ['た', 'はたけ', 'もり'], answer: 'た', preText: '', postText: 'んぼ' },
+      { char: '土', choices: ['つち', 'いし', 'すな'], answer: 'つち', preText: 'くろい ', postText: 'をいじる' },
+      { char: '土', choices: ['ど', 'と', 'つち'], answer: 'ど', preText: '', postText: 'よう<ruby>日<rt>び</rt></ruby>' },
+      { char: '石', choices: ['いし', 'すな', 'つち'], answer: 'いし', preText: '<ruby>小<rt>ちい</rt></ruby>さな ', postText: 'をもつ' },
+      { char: '空', choices: ['そら', 'うみ', 'くも'], answer: 'そら', preText: '<ruby>青<rt>あお</rt></ruby>い ', postText: 'を<ruby>見<rt>み</rt></ruby>あげる' },
+      { char: '空', choices: ['くう', 'そら', 'から'], answer: 'くう', preText: '', postText: '<ruby>気<rt>き</rt></ruby>' },
+      { char: '天', choices: ['てん', 'あめ', 'そら'], answer: 'てん', preText: '', postText: '<ruby>気<rt>き</rt></ruby>が いい' },
+      { char: '天', choices: ['あま', 'てん', 'そら'], answer: 'あま', preText: '', postText: 'の<ruby>川<rt>がわ</rt></ruby>' },
+      { char: '雨', choices: ['あめ', 'ゆき', 'かぜ'], answer: 'あめ', preText: 'つよい ', postText: 'がふる' },
+      { char: '水', choices: ['みず', 'ひ', 'つち'], answer: 'みず', preText: 'つめたい ', postText: 'をのむ' },
+      { char: '水', choices: ['すい', 'みず', 'き'], answer: 'すい', preText: '', postText: 'よう<ruby>日<rt>び</rt></ruby>' },
+      { char: '火', choices: ['ひ', 'みず', 'き'], answer: 'ひ', preText: '<ruby>赤<rt>あか</rt></ruby>い ', postText: 'がもえる' },
+      { char: '火', choices: ['か', 'ひ', 'みず'], answer: 'か', preText: '', postText: 'よう<ruby>日<rt>び</rt></ruby>' },
+      { char: '木', choices: ['き', 'くさ', 'はな'], answer: 'き', preText: '<ruby>大<rt>おお</rt></ruby>きな ', postText: 'が<ruby>立<rt>た</rt></ruby>つ' },
+      { char: '木', choices: ['もく', 'き', 'ぼく'], answer: 'もく', preText: '', postText: 'よう<ruby>日<rt>び</rt></ruby>' },
+      { char: '林', choices: ['はやし', 'もり', 'やま'], answer: 'はやし', preText: '<ruby>小<rt>ちい</rt></ruby>さな ', postText: '' },
+      { char: '森', choices: ['もり', 'はやし', 'やま'], answer: 'もり', preText: 'ふかい ', postText: 'にいく' },
+      { char: '花', choices: ['はな', 'くさ', 'き'], answer: 'はな', preText: 'きれいな ', postText: 'がさく' },
+      { char: '草', choices: ['くさ', 'はな', 'き'], answer: 'くさ', preText: 'みどりの ', postText: 'をつむ' },
+      { char: '竹', choices: ['たけ', 'き', 'くさ'], answer: 'たけ', preText: 'ながい ', postText: 'が のびる' },
+      { char: '虫', choices: ['むし', 'とり', 'さかな'], answer: 'むし', preText: '<ruby>小<rt>ちい</rt></ruby>さな ', postText: 'を<ruby>見<rt>み</rt></ruby>つける' },
+      { char: '犬', choices: ['いぬ', 'ねこ', 'とり'], answer: 'いぬ', preText: 'かわいい ', postText: 'があるく' },
+      { char: '貝', choices: ['かい', 'さかな', 'えび'], answer: 'かい', preText: 'うみで ', postText: 'をひろう' },
+      { char: '気', choices: ['き', 'みず', 'ひ'], answer: 'き', preText: 'げん', postText: 'よく あいさつ' },
+      { char: '音', choices: ['おと', 'こえ', 'うた'], answer: 'おと', preText: 'たのしい ', postText: 'がきこえる' },
+      { char: '音', choices: ['おん', 'おと', 'ね'], answer: 'おん', preText: '', postText: 'がく' },
+      { char: '学', choices: ['がっ', 'がく', 'まな'], answer: 'がっ', preText: '<ruby>小<rt>しょう</rt></ruby>', postText: '<ruby>校<rt>こう</rt></ruby>' },
+      { char: '学', choices: ['まな', 'がく', 'なら'], answer: 'まな', preText: '<ruby>字<rt>じ</rt></ruby>を ', postText: 'ぶ' },
+      { char: '校', choices: ['こう', 'がく', 'えん'], answer: 'こう', preText: '<ruby>学<rt>がっ</rt></ruby>', postText: 'にいく' },
+      { char: '字', choices: ['じ', 'ぶん', 'ほん'], answer: 'じ', preText: 'きれいな ', postText: 'をかく' },
+      { char: '文', choices: ['ぶん', 'じ', 'ほん'], answer: 'ぶん', preText: 'さく', postText: 'をつくる' },
+      { char: '本', choices: ['ほん', 'かみ', 'え'], answer: 'ほん', preText: 'たのしい ', postText: 'をよむ' },
+      { char: '本', choices: ['ぽん', 'ほん', 'ぼん'], answer: 'ぽん', preText: 'えんぴつ <ruby>一<rt>いっ</rt></ruby>', postText: '' },
+      { char: '車', choices: ['くるま', 'でんしゃ', 'ふね'], answer: 'くるま', preText: '<ruby>赤<rt>あか</rt></ruby>い ', postText: 'にのる' },
+      { char: '車', choices: ['しゃ', 'くるま', 'じゃ'], answer: 'しゃ', preText: 'でん', postText: '' },
+      { char: '糸', choices: ['いと', 'なわ', 'ひも'], answer: 'いと', preText: 'ながい ', postText: 'をむすぶ' },
+      { char: '玉', choices: ['たま', 'いし', 'まる'], answer: 'たま', preText: '<ruby>青<rt>あお</rt></ruby>い ', postText: 'をころがす' },
+      { char: '円', choices: ['えん', 'たま', 'まる'], answer: 'えん', preText: '<ruby>百<rt>ひゃく</rt></ruby>', postText: '<ruby>玉<rt>だま</rt></ruby>' },
+      { char: '円', choices: ['まる', 'えん', 'たま'], answer: 'まる', preText: '', postText: 'い かたち' },
+      { char: '金', choices: ['きん', 'ぎん', 'かね'], answer: 'きん', preText: '', postText: 'メダル' },
+      { char: '金', choices: ['かね', 'きん', 'ぎん'], answer: 'かね', preText: 'お', postText: 'もち' },
+      { char: '村', choices: ['むら', 'まち', 'くに'], answer: 'むら', preText: '<ruby>小<rt>ちい</rt></ruby>さな ', postText: 'にすむ' },
+      { char: '町', choices: ['まち', 'むら', 'くに'], answer: 'まち', preText: 'にぎやかな ', postText: 'にいく' },
+      { char: '出', choices: ['で', 'はい', 'たっ'], answer: 'で', preText: 'そとに ', postText: 'かける' },
+      { char: '出', choices: ['だ', 'で', 'はい'], answer: 'だ', preText: 'てがみを ', postText: 'す' },
+      { char: '入', choices: ['はい', 'で', 'のり'], answer: 'はい', preText: 'へやに ', postText: 'る' },
+      { char: '入', choices: ['い', 'はい', 'だ'], answer: 'い', preText: 'かばんに ', postText: 'れる' },
+      { char: '休', choices: ['やす', 'おき', 'ね'], answer: 'やす', preText: '<ruby>学<rt>がっ</rt></ruby><ruby>校<rt>こう</rt></ruby>を ', postText: 'む' },
+      { char: '赤', choices: ['あか', 'あお', 'しろ'], answer: 'あか', preText: '', postText: 'い りんご' },
+      { char: '青', choices: ['あお', 'あか', 'しろ'], answer: 'あお', preText: '', postText: 'い <ruby>空<rt>そら</rt></ruby>' },
+      { char: '白', choices: ['しろ', 'あか', 'あお'], answer: 'しろ', preText: '', postText: 'い くも' },
+      { char: '大', choices: ['おお', 'ちい', 'たか'], answer: 'おお', preText: '', postText: 'きい ぞう' },
+      { char: '大', choices: ['だい', 'ちゅう', 'しょう'], answer: 'だい', preText: '', postText: 'すきな たべもの' },
+      { char: '小', choices: ['ちい', 'おお', 'たか'], answer: 'ちい', preText: '', postText: 'さい とり' },
+      { char: '小', choices: ['しょう', 'ちい', 'こ'], answer: 'しょう', preText: '', postText: '<ruby>学<rt>がく</rt></ruby><ruby>生<rt>せい</rt></ruby>' },
+      { char: '上', choices: ['うえ', 'した', 'なか'], answer: 'うえ', preText: 'つくえの ', postText: 'におく' },
+      { char: '上', choices: ['あ', 'うえ', 'さ'], answer: 'あ', preText: 'かいだんを ', postText: 'がる' },
+      { char: '下', choices: ['した', 'うえ', 'なか'], answer: 'した', preText: 'つくえの ', postText: 'を <ruby>見<rt>み</rt></ruby>る' },
+      { char: '下', choices: ['さ', 'した', 'あ'], answer: 'さ', preText: 'ブランコから ', postText: 'がる' },
+      { char: '中', choices: ['なか', 'うえ', 'した'], answer: 'なか', preText: 'はこの ', postText: 'をのぞく' },
+      { char: '右', choices: ['みぎ', 'ひだり', 'まえ'], answer: 'みぎ', preText: '', postText: '<ruby>手<rt>て</rt></ruby>を あげる' },
+      { char: '左', choices: ['ひだり', 'みぎ', 'うしろ'], answer: 'ひだり', preText: '', postText: '<ruby>手<rt>て</rt></ruby>を つなぐ' },
+      { char: '正', choices: ['ただ', 'わる', 'いい'], answer: 'ただ', preText: '', postText: 'しい こたえ' },
+      { char: '立', choices: ['た', 'すわ', 'ある'], answer: 'た', preText: 'まっすぐ ', postText: 'つ' }
+    ];
+
+    let currentCategoryId = 'all';
+    let selectedKanjiSet = new Set();
+    let clearedKanjiSet = new Set();
+    let quizHistory = []; // { char, preText, postText, answer, selectedChoice, isCorrect }
+    let currentQuizQueue = [];
+    let currentQuizIndex = 0;
+
+    // 誤操作防止（3回タップで決定）用変数
+    let tapCounts = {};
+    let tapTimers = {};
+
+    function handleMultiTap(btnElement, targetScreenId, requiredTaps = 3) {
+      const btnId = btnElement.id || targetScreenId;
+      if (!tapCounts[btnId]) tapCounts[btnId] = 0;
+
+      tapCounts[btnId]++;
+
+      if (tapTimers[btnId]) clearTimeout(tapTimers[btnId]);
+
+      if (tapCounts[btnId] >= requiredTaps) {
+        tapCounts[btnId] = 0;
+        changeScreen(targetScreenId);
+      } else {
+        // 2.5秒間入力がなければカウントをリセット
+        tapTimers[btnId] = setTimeout(() => {
+          tapCounts[btnId] = 0;
+        }, 2500);
+      }
+    }
+
+    window.onload = () => {
+      renderGenreTabs();
+      renderKanjiGrid();
+    };
+
+    function changeScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function goToSelect() {
+      changeScreen('screen-select');
+    }
+
+    function renderGenreTabs() {
+      const container = document.getElementById('genre-tabs-container');
+      container.innerHTML = '';
+      KANJI_CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `genre-tab ${cat.id === currentCategoryId ? 'active' : ''}`;
+        btn.innerText = cat.name;
+        btn.onclick = () => {
+          currentCategoryId = cat.id;
+          renderGenreTabs();
+          renderKanjiGrid();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function getCategoryKanjiList(categoryId) {
+      if (categoryId === 'all') {
+        const allList = [];
+        KANJI_CATEGORIES.filter(c => c.id !== 'all').forEach(c => {
+          c.chars.forEach(char => {
+            if (!allList.includes(char)) allList.push(char);
+          });
+        });
+        return allList;
+      }
+      const cat = KANJI_CATEGORIES.find(c => c.id === categoryId);
+      return cat ? cat.chars : [];
+    }
+
+    function renderKanjiGrid() {
+      const container = document.getElementById('kanji-grid-container');
+      container.innerHTML = '';
+
+      if (currentCategoryId === 'all') {
+        KANJI_CATEGORIES.filter(c => c.id !== 'all').forEach(cat => {
+          const title = document.createElement('div');
+          title.className = 'category-section-title';
+          title.innerText = cat.name;
+          container.appendChild(title);
+
+          const grid = document.createElement('div');
+          grid.className = 'select-grid';
+          cat.chars.forEach(char => {
+            grid.appendChild(createKanjiBtn(char));
+          });
+          container.appendChild(grid);
+        });
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'select-grid';
+        getCategoryKanjiList(currentCategoryId).forEach(char => {
+          grid.appendChild(createKanjiBtn(char));
+        });
+        container.appendChild(grid);
+      }
+      updateStartBtn();
+    }
+
+    function createKanjiBtn(char) {
+      const btn = document.createElement('button');
+      btn.className = `char-btn ${selectedKanjiSet.has(char) ? 'selected' : ''}`;
+      btn.innerText = char;
+
+      if (clearedKanjiSet.has(char)) {
+        const badge = document.createElement('span');
+        badge.className = 'cleared-badge';
+        badge.innerText = '💮';
+        btn.appendChild(badge);
+      }
+
+      btn.onclick = () => {
+        if (selectedKanjiSet.has(char)) {
+          selectedKanjiSet.delete(char);
+          btn.classList.remove('selected');
+        } else {
+          selectedKanjiSet.add(char);
+          btn.classList.add('selected');
+        }
+        updateStartBtn();
+      };
+      return btn;
+    }
+
+    function selectCurrentCategoryAll() {
+      const visibleList = getCategoryKanjiList(currentCategoryId);
+      visibleList.forEach(char => selectedKanjiSet.add(char));
+      renderKanjiGrid();
+    }
+
+    function clearAllSelections() {
+      selectedKanjiSet.clear();
+      renderKanjiGrid();
+    }
+
+    function updateStartBtn() {
+      const btn = document.getElementById('btn-start-quiz');
+      const count = selectedKanjiSet.size;
+      btn.innerText = `クイズをはじめる (${count} / 80もじ)`;
+      if (count > 0) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+      }
+    }
+
+    function startQuiz() {
+      currentQuizQueue = KANJI_DATA.filter(item => selectedKanjiSet.has(item.char));
+      currentQuizQueue.sort(() => Math.random() - 0.5);
+
+      currentQuizIndex = 0;
+      changeScreen('screen-quiz');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = currentQuizQueue[currentQuizIndex];
+      document.getElementById('quiz-progress').innerText = `${currentQuizIndex + 1} / ${currentQuizQueue.length} もんめ`;
+
+      const inner = document.getElementById('sentence-inner');
+      const choicesHtml = q.choices.map(choice => `
+        <button class="choice-btn" onclick="checkAnswer('${choice}')">${choice}</button>
+      `).join('');
+
+      inner.innerHTML = `
+        <span>${q.preText}</span>
+        <div class="target-kanji-wrap">
+          <div class="speech-bubble">${choicesHtml}</div>
+          <span class="target-kanji-char">${q.char}</span>
+        </div>
+        <span>${q.postText}</span>
+      `;
+
+      setTimeout(adjustSentenceFontSize, 10);
+    }
+
+    function adjustSentenceFontSize() {
+      const card = document.getElementById('sentence-card');
+      const inner = document.getElementById('sentence-inner');
+      if (!card || !inner) return;
+
+      let fontSize = 60;
+      inner.style.fontSize = fontSize + 'px';
+
+      const maxWidth = card.clientWidth - 70;
+      while (inner.scrollWidth > maxWidth && fontSize > 18) {
+        fontSize -= 2;
+        inner.style.fontSize = fontSize + 'px';
+      }
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ja-JP';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function playSound(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        if (type === 'ok') {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc1.type = 'sine';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc2.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc1.start();
+          osc1.stop(ctx.currentTime + 0.12);
+          osc2.start(ctx.currentTime + 0.12);
+          osc2.stop(ctx.currentTime + 0.4);
+        } else {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, ctx.currentTime);
+          osc.frequency.setValueAtTime(130, ctx.currentTime + 0.15);
+
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function checkAnswer(selectedChoice) {
+      const q = currentQuizQueue[currentQuizIndex];
+      speakText(selectedChoice);
+
+      const isCorrect = (selectedChoice === q.answer);
+
+      // 履歴ログの追加（新しいものが上に来るように）
+      quizHistory.unshift({
+        char: q.char,
+        preText: q.preText,
+        postText: q.postText,
+        answer: q.answer,
+        selectedChoice: selectedChoice,
+        isCorrect: isCorrect
+      });
+
+      if (isCorrect) {
+        playSound('ok');
+        showFeedback('feedback-ok');
+        clearedKanjiSet.add(q.char);
+
+        setTimeout(() => {
+          currentQuizIndex++;
+          if (currentQuizIndex < currentQuizQueue.length) {
+            loadQuestion();
+          } else {
+            renderKanjiGrid();
+            openModal('modal-complete');
+          }
+        }, 1100);
+      } else {
+        playSound('ng');
+        showFeedback('feedback-ng');
+      }
+    }
+
+    function showFeedback(elementId) {
+      const el = document.getElementById(elementId);
+      el.style.display = 'flex';
+      setTimeout(() => {
+        el.style.display = 'none';
+      }, 700);
+    }
+
+    function openModal(id) {
+      if (id === 'modal-history') {
+        switchHistoryTab('list');
+      }
+      document.getElementById(id).style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    /* 履歴のタブ切り替えと描画機能 */
+    function switchHistoryTab(tabName) {
+      const listTab = document.getElementById('history-tab-list');
+      const statsTab = document.getElementById('history-tab-stats');
+      const btnList = document.getElementById('tab-btn-list');
+      const btnStats = document.getElementById('tab-btn-stats');
+
+      if (tabName === 'list') {
+        listTab.style.display = 'flex';
+        statsTab.style.display = 'none';
+        btnList.classList.add('active');
+        btnStats.classList.remove('active');
+        renderHistoryList();
+      } else {
+        listTab.style.display = 'none';
+        statsTab.style.display = 'flex';
+        btnList.classList.remove('active');
+        btnStats.classList.add('active');
+        renderKanjiStats();
+      }
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-tab-list');
+      container.innerHTML = '';
+
+      if (quizHistory.length === 0) {
+        container.innerHTML = '<div style="text-align: center; color: #64748b; padding: 20px; font-weight: bold;">まだ もんだいを といていないよ！</div>';
+        return;
+      }
+
+      quizHistory.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `history-item ${item.isCorrect ? 'ok' : 'ng'}`;
+
+        const cleanPre = item.preText.replace(/<rt>.*?<\/rt>/g, '').replace(/<.*?>/g, '');
+        const cleanPost = item.postText.replace(/<rt>.*?<\/rt>/g, '').replace(/<.*?>/g, '');
+
+        div.innerHTML = `
+          <div>
+            <span style="font-weight: 800; color: #1e293b;">${cleanPre}<strong>【${item.char}】</strong>${cleanPost}</span>
+            <div style="font-size: 13px; color: #64748b; margin-top: 2px;">
+              えらんだよみ: <strong>${item.selectedChoice}</strong> ${item.isCorrect ? '' : `(せいかい: ${item.answer})`}
+            </div>
+          </div>
+          <div class="history-badge">${item.isCorrect ? '⭕' : '❌'}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderKanjiStats() {
+      const container = document.getElementById('history-tab-stats');
+      container.innerHTML = '';
+
+      if (quizHistory.length === 0) {
+        container.innerHTML = '<div style="text-align: center; color: #64748b; padding: 20px; font-weight: bold;">まだ もんだいを といていないよ！</div>';
+        return;
+      }
+
+      // 漢字ごとに集計
+      const stats = {};
+      quizHistory.forEach(item => {
+        if (!stats[item.char]) {
+          stats[item.char] = { correct: 0, total: 0 };
+        }
+        stats[item.char].total++;
+        if (item.isCorrect) stats[item.char].correct++;
+      });
+
+      const sortedChars = Object.keys(stats).sort((a, b) => stats[b].total - stats[a].total);
+
+      sortedChars.forEach(char => {
+        const data = stats[char];
+        const percent = Math.round((data.correct / data.total) * 100);
+
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = `
+          <div class="stat-char">${char}</div>
+          <div class="stat-bar-outer">
+            <div class="stat-bar-inner" style="width: ${percent}%;"></div>
+          </div>
+          <div class="stat-rate">
+            ${data.correct} / ${data.total} かい (${percent}%)
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function resetProgress() {
+      clearedKanjiSet.clear();
+      quizHistory = [];
+      renderKanjiGrid();
+      switchHistoryTab('list');
+    }
+  </script>
+</body>
+</html>
