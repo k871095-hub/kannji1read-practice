@@ -612,8 +612,18 @@
   <div id="modal-settings" class="modal">
     <div class="modal-content">
       <h2 style="color: #c2410c;">せってい</h2>
-      <p style="color: #64748b; font-size: 16px;">よみあげ: あり（自動）</p>
-      <button class="btn-sub" onclick="closeModal('modal-settings')">とじる</button>
+      
+      <div style="margin: 12px 0; text-align: left; background: #fff7ed; padding: 12px; border-radius: 12px; border: 2px solid #fed7aa;">
+        <p style="font-weight: 800; color: #ea580c; margin-bottom: 8px; text-align: center; font-size: 18px;">せんたくしの かず</p>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button id="btn-choice-1" class="btn-sub" onclick="setChoiceCount(1)">1つ</button>
+          <button id="btn-choice-2" class="btn-sub" onclick="setChoiceCount(2)">2つ</button>
+          <button id="btn-choice-3" class="btn-sub" onclick="setChoiceCount(3)">3つ (きほん)</button>
+        </div>
+      </div>
+
+      <p style="color: #64748b; font-size: 15px;">よみあげ: あり（自動）</p>
+      <button class="btn-sub" onclick="closeModal('modal-settings')" style="margin-top: 10px;">とじる</button>
     </div>
   </div>
 
@@ -761,6 +771,7 @@
     let quizHistory = []; // { char, preText, postText, answer, selectedChoice, isCorrect }
     let currentQuizQueue = [];
     let currentQuizIndex = 0;
+    let choiceCount = 3; // 表示する選択肢の数 (1〜3)
 
     // 誤操作防止（3回タップで決定）用変数
     let tapCounts = {};
@@ -788,7 +799,28 @@
     window.onload = () => {
       renderGenreTabs();
       renderKanjiGrid();
+      updateChoiceCountUI();
     };
+
+    function setChoiceCount(count) {
+      choiceCount = count;
+      updateChoiceCountUI();
+    }
+
+    function updateChoiceCountUI() {
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`btn-choice-${i}`);
+        if (btn) {
+          if (i === choiceCount) {
+            btn.style.backgroundColor = '#ea580c';
+            btn.style.boxShadow = '0 4px 0 #c2410c';
+          } else {
+            btn.style.backgroundColor = '#64748b';
+            btn.style.boxShadow = '0 4px 0 #475569';
+          }
+        }
+      }
+    }
 
     function changeScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -920,8 +952,17 @@
       const q = currentQuizQueue[currentQuizIndex];
       document.getElementById('quiz-progress').innerText = `${currentQuizIndex + 1} / ${currentQuizQueue.length} もんめ`;
 
+      // 正解以外の選択肢を取得してランダム順にする
+      const incorrectChoices = q.choices.filter(choice => choice !== q.answer);
+      incorrectChoices.sort(() => Math.random() - 0.5);
+
+      // 設定された選択肢数に合わせて「正解1つ + 不正解(N-1)つ」を合成
+      const activeChoices = [q.answer, ...incorrectChoices.slice(0, choiceCount - 1)];
+      // 表示順をシャッフル
+      activeChoices.sort(() => Math.random() - 0.5);
+
       const inner = document.getElementById('sentence-inner');
-      const choicesHtml = q.choices.map(choice => `
+      const choicesHtml = activeChoices.map(choice => `
         <button class="choice-btn" onclick="checkAnswer('${choice}')">${choice}</button>
       `).join('');
 
